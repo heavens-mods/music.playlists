@@ -2,7 +2,11 @@
 
 Play your own music during fights in Project Eclipse. Put tracks into playlist folders, and the mod plays them in shuffle, in order, or on repeat instead of the game's fight music — with an optional animated HUD visualizer.
 
-## Add your music
+## Easiest way (Web Mod Builder — Windows, Linux, Android, iPhone)
+
+Open **[https://heavens-mods.github.io/music.playlists/](https://heavens-mods.github.io/music.playlists/)**, drop your `.mp3` / `.m4a` / `.ogg` / `.wav` / `.flac` files into any playlist tab, and click **Build & Download Mod ZIP**. Everything converts locally in your browser — then install the downloaded ZIP in Eclipse via **Mods → Install ZIP → Apply & Restart**.
+
+## Add your music manually
 
 Tracks must be **`.ogg` (Ogg Vorbis)** or **16-bit PCM `.wav`** inside the mod's `assets/audio/` folder. Eclipse does not support `.mp3`, `.m4a`, `.mp4`, or `.flac`, and mod Lua scripts are sandboxed (no filesystem/decoder access), so files need to be converted before launching the game.
 

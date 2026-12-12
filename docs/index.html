@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music Playlists — Project Eclipse Mod Builder</title>
+<link rel="icon" type="image/png" href="./icon.png">
+<style>
+  :root {
+    --bg: #0c0b12;
+    --bg-card: #15111e;
+    --bg-elev: #1e172a;
+    --border: #332544;
+    --border-hi: #6d3b7d;
+    --pink: #ff4fa3;
+    --violet: #b07cff;
+    --cream: #fff2dc;
+    --text: #ece6f5;
+    --muted: #9f92b3;
+    --ok: #5be3a4;
+    --warn: #ffcf5a;
+    --err: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background:
+      radial-gradient(900px 520px at 50% -120px, rgba(255, 79, 163, 0.16), transparent 60%),
+      radial-gradient(640px 440px at 88% 12%, rgba(176, 124, 255, 0.12), transparent 62%),
+      var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 28px 16px 56px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+  header img {
+    width: 72px;
+    height: 72px;
+    border-radius: 16px;
+    flex: none;
+    box-shadow: 0 8px 28px rgba(255, 79, 163, 0.25);
+  }
+  .title-block h1 {
+    margin: 0 0 4px;
+    font-size: clamp(1.35rem, 3vw, 1.85rem);
+    color: var(--cream);
+    letter-spacing: -0.01em;
+  }
+  .title-block p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .pill {
+    font-size: 0.76rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(176, 124, 255, 0.12);
+    border: 1px solid rgba(176, 124, 255, 0.28);
+    color: #d7c4ff;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tab {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  }
+  .tab:hover { border-color: var(--border-hi); }
+  .tab.active {
+    background: linear-gradient(135deg, rgba(255, 79, 163, 0.22), rgba(176, 124, 255, 0.2));
+    border-color: var(--pink);
+    color: var(--cream);
+  }
+  .tab .badge {
+    font-size: 0.74rem;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--muted);
+  }
+  .tab.active .badge,
+  .tab .badge.has {
+    background: rgba(255, 79, 163, 0.28);
+    color: var(--cream);
+  }
+  .cat-hint {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .dropzone {
+    border: 2px dashed var(--border-hi);
+    border-radius: 14px;
+    padding: 26px 16px;
+    text-align: center;
+    background: rgba(255, 79, 163, 0.04);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .dropzone.drag {
+    background: rgba(255, 79, 163, 0.14);
+    border-color: var(--pink);
+  }
+  .dropzone strong {
+    display: block;
+    font-size: 1rem;
+    color: var(--cream);
+    margin-bottom: 4px;
+  }
+  .dropzone span {
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .track-list {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .track {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+  }
+  .track-idx {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--pink);
+    min-width: 24px;
+    text-align: right;
+  }
+  .track-meta {
+    min-width: 0;
+  }
+  .track-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .track-sub {
+    font-size: 0.76rem;
+    color: var(--muted);
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tag-ogg { color: var(--ok); font-weight: 600; }
+  .tag-wav { color: var(--warn); font-weight: 600; }
+  .track-btns {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .icon-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icon-btn:hover { border-color: var(--pink); color: var(--cream); }
+  .icon-btn.del:hover { border-color: var(--err); color: var(--err); }
+  .empty {
+    margin: 14px 0 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.86rem;
+    padding: 12px;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px;
+    align-items: end;
+  }
+  @media (max-width: 640px) {
+    .controls { grid-template-columns: 1fr; }
+    header { flex-direction: column; align-items: flex-start; }
+  }
+  label.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  select {
+    background: var(--bg-elev);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    width: 100%;
+  }
+  .btn-primary {
+    appearance: none;
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 22px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, var(--pink), #9b4dff);
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(255, 79, 163, 0.32);
+    transition: transform 0.1s, opacity 0.15s;
+    white-space: nowrap;
+  }
+  .btn-primary:hover:not(:disabled) { transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+  .summary {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin-top: 12px;
+  }
+  .progress-wrap {
+    margin-top: 12px;
+    display: none;
+  }
+  .progress-wrap.show { display: block; }
+  .bar-bg {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--pink), var(--violet));
+    transition: width 0.15s;
+  }
+  .status {
+    margin-top: 8px;
+    font-size: 0.84rem;
+    color: var(--cream);
+  }
+  .status.err { color: var(--err); }
+  .status.ok { color: var(--ok); }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-top: 6px;
+  }
+  .step {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 0.85rem;
+  }
+  .step b {
+    display: block;
+    color: var(--cream);
+    margin-bottom: 4px;
+  }
+  .step span { color: var(--muted); }
+  footer {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  footer a { color: var(--violet); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="./icon.png" alt="Music Playlists">
+    <div class="title-block">
+      <h1>Music Playlists — Mod ZIP Builder</h1>
+      <p>Pick your own tracks on Windows, Linux, Android, or iPhone and download a ready-to-install Project Eclipse mod ZIP.</p>
+      <div class="pill-row">
+        <span class="pill">100% Local in Browser</span>
+        <span class="pill">Auto MP3 / M4A / FLAC → 16-bit WAV</span>
+        <span class="pill">OGG Direct Pass-Through</span>
+        <span class="pill">Works on Mobile &amp; PC</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="tabs" id="tabs"></div>
+    <p class="cat-hint" id="catHint"></p>
+
+    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Add audio files">
+      <strong>Drop audio files here or click to browse</strong>
+      <span>Supports .mp3, .m4a, .mp4, .ogg, .wav, .flac, .webm (up to 64 tracks per playlist)</span>
+      <input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.mp4,.ogg,.wav,.flac,.webm" multiple hidden>
+    </div>
+
+    <ul class="track-list" id="trackList"></ul>
+    <p class="empty" id="emptyMsg">No tracks in this playlist yet.</p>
+  </section>
+
+  <section class="card">
+    <div class="controls">
+      <label class="field">
+        Conversion quality for MP3 / M4A / FLAC / WAV (OGG files are kept untouched)
+        <select id="quality">
+          <option value="44100:2">Standard — 44.1 kHz Stereo (best quality, larger ZIP)</option>
+          <option value="32000:2" selected>Balanced — 32 kHz Stereo (great quality, ~27% smaller)</option>
+          <option value="22050:1">Compact — 22 kHz Mono (smallest ZIP, best for mobile)</option>
+        </select>
+      </label>
+      <button class="btn-primary" id="buildBtn" disabled>Build &amp; Download Mod ZIP</button>
+    </div>
+    <div class="summary">
+      <span id="totalInfo">0 tracks total across all playlists</span>
+      <span>Tip: <b>.ogg</b> files stay small and need zero conversion.</span>
+    </div>
+    <div class="progress-wrap" id="progressWrap">
+      <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+      <div class="status" id="statusText"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="steps">
+      <div class="step">
+        <b>1. Add tracks</b>
+        <span>Pick a playlist tab (or use <b>All</b> for every fight) and drop your music files.</span>
+      </div>
+      <div class="step">
+        <b>2. Download Mod ZIP</b>
+        <span>Your browser converts non-OGG tracks to 16-bit PCM WAV and packs everything locally.</span>
+      </div>
+      <div class="step">
+        <b>3. Install in Eclipse</b>
+        <span>Open <b>Mods → Install ZIP</b>, pick the downloaded file, and press <b>Apply &amp; Restart</b>.</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Music Playlists for Project Eclipse · <a href="https://github.com/heavens-mods/music.playlists" target="_blank" rel="noopener">GitHub Repository</a> · Nothing is uploaded to any server.
+  </footer>
+</div>
+
+<script>
+(() => {
+  const MAX_TRACKS = 64;
+  const CATEGORIES = [
+    { id: "all", label: "All (Fallback)", hint: "Plays in any fight category that does not have its own tracks." },
+    { id: "fights", label: "Regular Fights", hint: "Campaign fights, tournaments, challenges, and duels." },
+    { id: "bosses", label: "Campaign Bosses", hint: "Act bosses and bodyguard boss fights." },
+    { id: "finale", label: "Campaign Finale", hint: "Final Titan boss encounter." },
+    { id: "underworld", label: "Underworld", hint: "Offline Underworld battles and raids." },
+    { id: "underworld_bosses", label: "Late Underworld", hint: "Late Underworld raid bosses (including Hard Mode)." },
+  ];
+
+  const state = {
+    activeCat: "all",
+    tracks: Object.fromEntries(CATEGORIES.map(c => [c.id, []])),
+    playingId: null,
+    audioEl: new Audio(),
+    playingUrl: null,
+    building: false,
+  };
+  let nextTrackId = 1;
+
+  const tabsEl = document.getElementById("tabs");
+  const catHintEl = document.getElementById("catHint");
+  const dropzone = document.getElementById("dropzone");
+  const fileInput = document.getElementById("fileInput");
+  const trackListEl = document.getElementById("trackList");
+  const emptyMsgEl = document.getElementById("emptyMsg");
+  const buildBtn = document.getElementById("buildBtn");
+  const totalInfoEl = document.getElementById("totalInfo");
+  const qualityEl = document.getElementById("quality");
+  const progressWrap = document.getElementById("progressWrap");
+  const barFill = document.getElementById("barFill");
+  const statusText = document.getElementById("statusText");
+
+  state.audioEl.addEventListener("ended", stopPreview);
+
+  function stopPreview() {
+    state.audioEl.pause();
+    state.audioEl.removeAttribute("src");
+    if (state.playingUrl) {
+      URL.revokeObjectURL(state.playingUrl);
+      state.playingUrl = null;
+    }
+    state.playingId = null;
+    renderTracks();
+  }
+
+  function togglePreview(item) {
+    if (state.playingId === item.id) {
+      stopPreview();
+      return;
+    }
+    stopPreview();
+    state.playingUrl = URL.createObjectURL(item.file);
+    state.audioEl.src = state.playingUrl;
+    state.audioEl.play().catch(() => {});
+    state.playingId = item.id;
+    renderTracks();
+  }
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+  }
+
+  async function isOggFile(file) {
+    const slice = await file.slice(0, 4).arrayBuffer();
+    const b = new Uint8Array(slice);
+    return b.length === 4 && b[0] === 0x4f && b[1] === 0x67 && b[2] === 0x67 && b[3] === 0x53; // "OggS"
+  }
+
+  async function addFiles(fileList) {
+    const list = state.tracks[state.activeCat];
+    for (const file of Array.from(fileList)) {
+      if (list.length >= MAX_TRACKS) break;
+      const ogg = await isOggFile(file);
+      list.push({
+        id: nextTrackId++,
+        file,
+        name: file.name,
+        size: file.size,
+        isOgg: ogg,
+      });
+    }
+    render();
+  }
+
+  function totalTrackCount() {
+    return Object.values(state.tracks).reduce((acc, arr) => acc + arr.length, 0);
+  }
+
+  function renderTabs() {
+    tabsEl.innerHTML = "";
+    for (const cat of CATEGORIES) {
+      const count = state.tracks[cat.id].length;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tab" + (cat.id === state.activeCat ? " active" : "");
+      btn.innerHTML = `<span>${cat.label}</span><span class="badge${count ? " has" : ""}">${count}</span>`;
+      btn.addEventListener("click", () => {
+        state.activeCat = cat.id;
+        render();
+      });
+      tabsEl.appendChild(btn);
+    }
+    const active = CATEGORIES.find(c => c.id === state.activeCat);
+    catHintEl.textContent = active.hint;
+  }
+
+  function renderTracks() {
+    const list = state.tracks[state.activeCat];
+    trackListEl.innerHTML = "";
+    emptyMsgEl.style.display = list.length ? "none" : "block";
+    list.forEach((item, idx) => {
+      const li = document.createElement("li");
+      li.className = "track";
+
+      const num = document.createElement("span");
+      num.className = "track-idx";
+      num.textContent = String(idx + 1);
+
+      const meta = document.createElement("div");
+      meta.className = "track-meta";
+      const nameEl = document.createElement("div");
+      nameEl.className = "track-name";
+      nameEl.textContent = item.name;
+      const subEl = document.createElement("div");
+      subEl.className = "track-sub";
+      subEl.innerHTML =
+        `<span>${formatBytes(item.size)}</span>` +
+        (item.isOgg
+          ? `<span class="tag-ogg">OGG • Direct</span>`
+          : `<span class="tag-wav">Will convert → 16-bit WAV</span>`);
+      meta.append(nameEl, subEl);
+
+      const playBtn = document.createElement("button");
+      playBtn.type = "button";
+      playBtn.className = "icon-btn";
+      playBtn.title = state.playingId === item.id ? "Stop" : "Preview";
+      playBtn.textContent = state.playingId === item.id ? "■" : "▶";
+      playBtn.addEventListener("click", () => togglePreview(item));
+
+      const btns = document.createElement("div");
+      btns.className = "track-btns";
+
+      const upBtn = document.createElement("button");
+      upBtn.type = "button";
+      upBtn.className = "icon-btn";
+      upBtn.title = "Move up";
+      upBtn.textContent = "▲";
+      upBtn.disabled = idx === 0;
+      upBtn.addEventListener("click", () => {
+        if (idx === 0) return;
+        [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
+        render();
+      });
+
+      const downBtn = document.createElement("button");
+      downBtn.type = "button";
+      downBtn.className = "icon-btn";
+      downBtn.title = "Move down";
+      downBtn.textContent = "▼";
+      downBtn.disabled = idx === list.length - 1;
+      downBtn.addEventListener("click", () => {
+        if (idx >= list.length - 1) return;
+        [list[idx + 1], list[idx]] = [list[idx], list[idx + 1]];
+        render();
+      });
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "icon-btn del";
+      delBtn.title = "Remove";
+      delBtn.textContent = "✕";
+      delBtn.addEventListener("click", () => {
+        if (state.playingId === item.id) stopPreview();
+        list.splice(idx, 1);
+        render();
+      });
+
+      btns.append(upBtn, downBtn, delBtn);
+      li.append(num, meta, playBtn, btns);
+      trackListEl.appendChild(li);
+    });
+  }
+
+  function render() {
+    renderTabs();
+    renderTracks();
+    const total = totalTrackCount();
+    const rawBytes = Object.values(state.tracks).flat().reduce((a, t) => a + t.size, 0);
+    totalInfoEl.textContent = `${total} track${total === 1 ? "" : "s"} total (${formatBytes(rawBytes)} source)`;
+    buildBtn.disabled = state.building || total === 0;
+  }
+
+  dropzone.addEventListener("click", () => fileInput.click());
+  dropzone.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+  });
+  fileInput.addEventListener("change", async e => {
+    if (e.target.files && e.target.files.length) {
+      await addFiles(e.target.files);
+      fileInput.value = "";
+    }
+  });
+  dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("drag"); });
+  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"));
+  dropzone.addEventListener("drop", async e => {
+    e.preventDefault();
+    dropzone.classList.remove("drag");
+    if (e.dataTransfer && e.dataTransfer.files) await addFiles(e.dataTransfer.files);
+  });
+
+  // --- Pure JS CRC32 + STORE ZIP reader/writer (zero external dependencies) ---
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    let c = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  function parseStoredZip(arrayBuffer) {
+    const view = new DataView(arrayBuffer);
+    const bytes = new Uint8Array(arrayBuffer);
+    const dec = new TextDecoder("utf-8");
+    let eocd = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+      if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error("Invalid base mod archive (EOCD not found)");
+    const count = view.getUint16(eocd + 10, true);
+    let offset = view.getUint32(eocd + 16, true);
+    const entries = [];
+    for (let i = 0; i < count; i++) {
+      if (view.getUint32(offset, true) !== 0x02014b50) throw new Error("Corrupt central directory");
+      const method = view.getUint16(offset + 10, true);
+      if (method !== 0) throw new Error("Base archive entry must be uncompressed (STORE)");
+      const size = view.getUint32(offset + 20, true);
+      const nameLen = view.getUint16(offset + 28, true);
+      const extraLen = view.getUint16(offset + 30, true);
+      const commentLen = view.getUint16(offset + 32, true);
+      const localOffset = view.getUint32(offset + 42, true);
+      const name = dec.decode(bytes.subarray(offset + 46, offset + 46 + nameLen));
+      const lNameLen = view.getUint16(localOffset + 26, true);
+      const lExtraLen = view.getUint16(localOffset + 28, true);
+      const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+      entries.push({ name, data: bytes.subarray(dataStart, dataStart + size) });
+      offset += 46 + nameLen + extraLen + commentLen;
+    }
+    return entries;
+  }
+
+  function buildZip(entries) {
+    const enc = new TextEncoder();
+    const now = new Date();
+    const dosTime = ((now.getHours() & 0x1f) << 11) | ((now.getMinutes() & 0x3f) << 5) | ((now.getSeconds() >> 1) & 0x1f);
+    const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7f) << 9) | (((now.getMonth() + 1) & 0x0f) << 5) | (now.getDate() & 0x1f);
+
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    for (const entry of entries) {
+      const nameBytes = enc.encode(entry.name);
+      const data = entry.data instanceof Uint8Array ? entry.data : new Uint8Array(entry.data);
+      const crc = crc32(data);
+
+      const lh = new ArrayBuffer(30 + nameBytes.length);
+      const lv = new DataView(lh);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true); // UTF-8
+      lv.setUint16(8, 0, true);      // STORE
+      lv.setUint16(10, dosTime, true);
+      lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      new Uint8Array(lh, 30).set(nameBytes);
+
+      localParts.push(new Uint8Array(lh), data);
+
+      const ch = new ArrayBuffer(46 + nameBytes.length);
+      const cv = new DataView(ch);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      new Uint8Array(ch, 46).set(nameBytes);
+
+      centralParts.push(new Uint8Array(ch));
+      offset += 30 + nameBytes.length + data.length;
+    }
+
+    const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+    const eocd = new ArrayBuffer(22);
+    const ev = new DataView(eocd);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: "application/zip" });
+  }
+
+  // --- Audio decoding + 16-bit PCM WAV encoding ---
+  function encodeWav16(audioBuffer) {
+    const numCh = audioBuffer.numberOfChannels;
+    const sampleRate = audioBuffer.sampleRate;
+    const numFrames = audioBuffer.length;
+    const dataSize = numFrames * numCh * 2;
+    const buf = new ArrayBuffer(44 + dataSize);
+    const v = new DataView(buf);
+    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+
+    writeStr(0, "RIFF");
+    v.setUint32(4, 36 + dataSize, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); // PCM
+    v.setUint16(22, numCh, true);
+    v.setUint32(24, sampleRate, true);
+    v.setUint32(28, sampleRate * numCh * 2, true);
+    v.setUint16(32, numCh * 2, true);
+    v.setUint16(34, 16, true);
+    writeStr(36, "data");
+    v.setUint32(40, dataSize, true);
+
+    const channels = [];
+    for (let c = 0; c < numCh; c++) channels.push(audioBuffer.getChannelData(c));
+    let pos = 44;
+    for (let i = 0; i < numFrames; i++) {
+      for (let c = 0; c < numCh; c++) {
+        let s = channels[c][i];
+        if (s > 1) s = 1;
+        else if (s < -1) s = -1;
+        v.setInt16(pos, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        pos += 2;
+      }
+    }
+    return new Uint8Array(buf);
+  }
+
+  async function convertToWav16(file, targetRate, targetChannels, decodeCtx) {
+    const raw = await file.arrayBuffer();
+    const decoded = await decodeCtx.decodeAudioData(raw.slice(0));
+    const outChannels = Math.min(targetChannels, decoded.numberOfChannels);
+    const outRate = Math.min(targetRate, decoded.sampleRate);
+    if (decoded.sampleRate === outRate && decoded.numberOfChannels === outChannels) {
+      return encodeWav16(decoded);
+    }
+    const frameCount = Math.max(1, Math.ceil(decoded.duration * outRate));
+    const offline = new OfflineAudioContext(outChannels, frameCount, outRate);
+    const src = offline.createBufferSource();
+    src.buffer = decoded;
+    src.connect(offline.destination);
+    src.start(0);
+    const rendered = await offline.startRendering();
+    return encodeWav16(rendered);
+  }
+
+  function setProgress(pct, text, cls = "") {
+    progressWrap.classList.add("show");
+    barFill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    statusText.className = "status" + (cls ? " " + cls : "");
+    statusText.textContent = text;
+  }
+
+  buildBtn.addEventListener("click", async () => {
+    if (state.building) return;
+    stopPreview();
+    state.building = true;
+    render();
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let decodeCtx = null;
+
+    try {
+      setProgress(5, "Loading base Music Playlists mod...");
+      const resp = await fetch("./mod-base.zip", { cache: "no-cache" });
+      if (!resp.ok) throw new Error(`Could not fetch mod-base.zip (HTTP ${resp.status})`);
+      const entries = parseStoredZip(await resp.arrayBuffer());
+
+      const [targetRate, targetChannels] = qualityEl.value.split(":").map(Number);
+      const jobs = [];
+      for (const cat of CATEGORIES) {
+        state.tracks[cat.id].forEach((item, idx) => {
+          jobs.push({ cat: cat.id, index: idx + 1, item });
+        });
+      }
+
+      for (let i = 0; i < jobs.length; i++) {
+        const job = jobs[i];
+        const pct = 10 + Math.round(((i + 0.2) / jobs.length) * 80);
+        if (job.item.isOgg) {
+          setProgress(pct, `[${i + 1}/${jobs.length}] Packing OGG: ${job.item.name}`);
+          const data = new Uint8Array(await job.item.file.arrayBuffer());
+          entries.push({ name: `assets/audio/${job.cat}/${job.index}.ogg`, data });
+        } else {
+          setProgress(pct, `[${i + 1}/${jobs.length}] Converting to 16-bit WAV: ${job.item.name}`);
+          if (!decodeCtx) decodeCtx = new AudioCtx();
+          const wav = await convertToWav16(job.item.file, targetRate, targetChannels, decodeCtx);
+          entries.push({ name: `assets/audio/${job.cat}/${job.index}.wav`, data: wav });
+        }
+      }
+
+      setProgress(95, "Building mod ZIP archive...");
+      const blob = buildZip(entries);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "music.playlists-custom.zip";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+
+      setProgress(100, `Done! Downloaded music.playlists-custom.zip (${formatBytes(blob.size)}). Install via Mods → Install ZIP in Eclipse.`, "ok");
+    } catch (err) {
+      console.error(err);
+      setProgress(100, `Failed: ${err && err.message ? err.message : String(err)}`, "err");
+    } finally {
+      if (decodeCtx && typeof decodeCtx.close === "function") {
+        decodeCtx.close().catch(() => {});
+      }
+      state.building = false;
+      render();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
