@@ -1,0 +1,4 @@
+type=sprite
+texture=textures/viz_block.png
+pixels_per_unit=100
+filter="bilinear"

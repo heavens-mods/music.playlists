@@ -1,7 +1,7 @@
 {
   "name": "Music_Playlists",
   "version_number": "1.0.0",
-  "website_url": "https://github.com/heavens-mods/Music-Playlists",
-  "description": "Play your own music during fights. Drop tracks into playlist folders, shuffle or play in order, with volume and fade settings. Supports 13 languages.",
+  "website_url": "https://github.com/heavens-mods/music.playlists",
+  "description": "Play your own fight music playlists with shuffle, volume, fade-out, and an optional HUD music visualizer. Supports 13 languages.",
   "dependencies": []
 }

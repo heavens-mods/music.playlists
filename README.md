@@ -1,10 +1,10 @@
 # Music Playlists
 
-Play your own music during fights in Project Eclipse. Put tracks into playlist folders, and the mod plays them in shuffle, in order, or on repeat instead of the game's fight music.
+Play your own music during fights in Project Eclipse. Put tracks into playlist folders, and the mod plays them in shuffle, in order, or on repeat instead of the game's fight music — with an optional animated HUD visualizer.
 
 ## Add your music
 
-Tracks are `.ogg` (Ogg Vorbis) or 16-bit `.wav` files inside the mod's `assets/audio/` folder. MP3, M4A and FLAC are not supported by Eclipse, so convert them first.
+Tracks must be **`.ogg` (Ogg Vorbis)** or **16-bit PCM `.wav`** inside the mod's `assets/audio/` folder. Eclipse does not support `.mp3`, `.m4a`, `.mp4`, or `.flac`, and mod Lua scripts are sandboxed (no filesystem/decoder access), so files need to be converted before launching the game.
 
 | Folder | Plays in |
 | --- | --- |
@@ -30,14 +30,19 @@ return {
 
 That reads `assets/audio/bosses/the_duel.ogg` and so on. Names use letters, digits, `_` and `-`.
 
-### Convert and add with one command
+### Convert and add tracks
 
-If you have `ffmpeg`, `tools/add-tracks.sh` converts any format and gives each file the next free number:
-
-```bash
-tools/add-tracks.sh fights ~/Music/song1.mp3 ~/Music/song2.flac
-tools/add-tracks.sh all ~/Music/*.mp3
-```
+- **Linux / macOS** (requires `ffmpeg`):
+  ```bash
+  tools/add-tracks.sh fights ~/Music/song1.mp3 ~/Music/song2.flac
+  tools/add-tracks.sh all ~/Music/*.mp3
+  ```
+- **Windows** (requires `ffmpeg` in `PATH`):
+  ```bat
+  tools\add-tracks.bat fights "C:\Music\song1.mp3" "C:\Music\song2.m4a"
+  tools\add-tracks.bat all "C:\Music\*.mp3"
+  ```
+- **Android / iOS:** convert tracks to `.ogg` (Ogg Vorbis) or 16-bit `.wav` using any audio converter app or web converter, rename them to `1.ogg`, `2.ogg`, ..., and drop them into `assets/audio/<playlist>/`.
 
 After adding or renaming files, open **Mods** and choose **Apply & Restart**. Eclipse reads audio when the game loads.
 
@@ -47,6 +52,8 @@ After adding or renaming files, open **Mods** and choose **Apply & Restart**. Ec
 
 Open **Options → Mod settings → Music Playlists**.
 
+### Music Playlists
+
 | Setting | What it does |
 | --- | --- |
 | **Custom fight playlists** | Turns the whole mod on or off. Off gives you the game's music back. |
@@ -55,12 +62,21 @@ Open **Options → Mod settings → Music Playlists**.
 | **Fade length** | After a fight your track holds through the result screen, fades out over this many seconds, and the game's music fades back in. 0 cuts instantly. |
 | One switch per playlist | Turn a single playlist off to keep the game's music for those fights. |
 
-When a track ends, the next one starts right away, with no gap.
+### Visualizer
+
+| Setting | What it does |
+| --- | --- |
+| **Music visualizer** | Shows an animated HUD equalizer while a playlist track plays (off by default). Uses a simulated rhythm that scales with playback and fade-out, because Eclipse does not expose live audio FFT/spectrum data to mods. |
+| **Style** | **Bars**, **Split**, **Dots**, **Segments**, **Wave**, or **Radial**. |
+| **Color** | **Pink**, **Cyan**, **Gold**, **White**, **Red**, or **Violet**. |
+| **Position** | **Bottom** or **Top** of the fight HUD. |
+| **Size** | **Small**, **Medium**, or **Large**. |
+| **Opacity** | `0.2` to `1.0`. |
 
 ## Compatibility
 
 - Tutorial fights, map previews and the dojo keep the game's own music.
-- The fade and the volume slider use Eclipse's audio API only, so the mod does not touch saves.
+- The fade, volume slider and HUD visualizer do not touch saves.
 - Character mods that ship their own fight music, such as Character Vergil, play at the same time. Set their music option to **Original game music** while you use these playlists.
 
 ## Install

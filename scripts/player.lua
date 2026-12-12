@@ -1,5 +1,6 @@
 local sf2 = require("sf2")
 local library = require("library")
+local visualizer = require("visualizer")
 
 local group = sf2.text.get("setting.group")
 
@@ -49,6 +50,8 @@ for _, category in ipairs(library.categories) do
         default = true,
     }
 end
+
+visualizer.init(sf2.text.get("setting.viz_group"))
 
 local FADE_RATE = 20
 local FADE_DT = 1 / FADE_RATE
@@ -172,6 +175,7 @@ end
 local function stop()
     reset_phase()
     stop_track()
+    visualizer.close()
     set_native(1)
     slot, current, attempts = nil, nil, 0
 end
@@ -236,12 +240,22 @@ local function step_fade()
     end
 end
 
-local function step()
+local function step(dt)
+    dt = dt or FADE_DT
     if phase then step_fade() else tick() end
+    local active = playing ~= nil
+    local energy = 0
+    if active then
+        local wanted = wanted_volume()
+        if wanted > 0 then
+            energy = math.min(1, (playing_volume or 0) / wanted)
+        end
+    end
+    visualizer.step(dt, energy, active)
 end
 
 if has_frame_hook then
-    sf2.fx.on_frame(step, { rate = FADE_RATE })
+    sf2.fx.on_frame(function() step(FADE_DT) end, { rate = FADE_RATE })
 end
 
 sf2.battles.on_prepare(function(fight)
@@ -265,7 +279,7 @@ sf2.battles.register {
                 on_round_begin = function() tick() end,
                 on_tick = function(_, _, event)
                     -- Fallback for builds without sf2.fx.on_frame.
-                    if not has_frame_hook and event and event.frame and event.frame % 6 == 0 then step() end
+                    if not has_frame_hook and event and event.frame and event.frame % 6 == 0 then step(0.1) end
                 end,
                 on_fight_end = function() begin_fade_out() end,
             },
