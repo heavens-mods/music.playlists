@@ -68,11 +68,18 @@
     padding: 18px;
     margin-bottom: 16px;
   }
+  .playlist-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
   .tabs {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 14px;
+    flex: 1;
   }
   .tab {
     appearance: none;
@@ -87,7 +94,7 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    transition: border-color 0.15s, background 0.15s;
   }
   .tab:hover { border-color: var(--border-hi); }
   .tab.active {
@@ -107,11 +114,71 @@
     background: rgba(255, 79, 163, 0.28);
     color: var(--cream);
   }
-  .cat-hint {
-    margin: 0 0 12px;
-    color: var(--muted);
-    font-size: 0.88rem;
+  .add-pl-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
   }
+  .text-in {
+    background: var(--bg-elev);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.9rem;
+    flex: 1;
+    min-width: 180px;
+  }
+  .text-in:focus {
+    outline: none;
+    border-color: var(--pink);
+  }
+  .btn-sec {
+    appearance: none;
+    border: 1px solid var(--border-hi);
+    background: rgba(176, 124, 255, 0.14);
+    color: var(--cream);
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-sec:hover:not(:disabled) { border-color: var(--pink); background: rgba(255, 79, 163, 0.2); }
+  .btn-sec:disabled { opacity: 0.45; cursor: not-allowed; }
+  .pl-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .pl-head-title {
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .pl-head-title b { color: var(--cream); }
+  .pl-actions {
+    display: inline-flex;
+    gap: 6px;
+  }
+  .btn-mini {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-mini:hover:not(:disabled) { border-color: var(--pink); color: var(--cream); }
+  .btn-mini.danger:hover:not(:disabled) { border-color: var(--err); color: var(--err); }
+  .btn-mini:disabled { opacity: 0.4; cursor: not-allowed; }
   .dropzone {
     border: 2px dashed var(--border-hi);
     border-radius: 14px;
@@ -160,9 +227,7 @@
     min-width: 24px;
     text-align: right;
   }
-  .track-meta {
-    min-width: 0;
-  }
+  .track-meta { min-width: 0; }
   .track-name {
     font-size: 0.9rem;
     font-weight: 600;
@@ -180,10 +245,7 @@
   }
   .tag-ogg { color: var(--ok); font-weight: 600; }
   .tag-wav { color: var(--warn); font-weight: 600; }
-  .track-btns {
-    display: inline-flex;
-    gap: 4px;
-  }
+  .track-btns { display: inline-flex; gap: 4px; }
   .icon-btn {
     appearance: none;
     border: 1px solid var(--border);
@@ -321,8 +383,22 @@
   </header>
 
   <section class="card">
-    <div class="tabs" id="tabs"></div>
-    <p class="cat-hint" id="catHint"></p>
+    <div class="add-pl-row">
+      <input type="text" class="text-in" id="newPlName" maxlength="32" placeholder="New playlist name (e.g. Vergil, Kamina, Boss Mix)...">
+      <button type="button" class="btn-sec" id="addPlBtn">+ Add Playlist</button>
+    </div>
+
+    <div class="playlist-bar">
+      <div class="tabs" id="tabs"></div>
+    </div>
+
+    <div class="pl-head">
+      <div class="pl-head-title" id="plHeadTitle"></div>
+      <div class="pl-actions">
+        <button type="button" class="btn-mini" id="renamePlBtn">Rename</button>
+        <button type="button" class="btn-mini danger" id="deletePlBtn">Delete</button>
+      </div>
+    </div>
 
     <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Add audio files">
       <strong>Drop audio files here or click to browse</strong>
@@ -347,8 +423,8 @@
       <button class="btn-primary" id="buildBtn" disabled>Build &amp; Download Mod ZIP</button>
     </div>
     <div class="summary">
-      <span id="totalInfo">0 tracks total across all playlists</span>
-      <span>Tip: <b>.ogg</b> files stay small and need zero conversion.</span>
+      <span id="totalInfo">0 tracks total across 1 playlist</span>
+      <span>In-game: switch playlists in <b>Active playlist</b>, or pick <b>All playlists</b> to mix everything.</span>
     </div>
     <div class="progress-wrap" id="progressWrap">
       <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
@@ -359,16 +435,16 @@
   <section class="card">
     <div class="steps">
       <div class="step">
-        <b>1. Add tracks</b>
-        <span>Pick a playlist tab (or use <b>All</b> for every fight) and drop your music files.</span>
+        <b>1. Create playlists</b>
+        <span>Make up to 7 playlists (like <b>Vergil</b>, <b>Kamina</b>, <b>Phonk</b>) and drop tracks into each.</span>
       </div>
       <div class="step">
         <b>2. Download Mod ZIP</b>
         <span>Your browser converts non-OGG tracks to 16-bit PCM WAV and packs everything locally.</span>
       </div>
       <div class="step">
-        <b>3. Install in Eclipse</b>
-        <span>Open <b>Mods → Install ZIP</b>, pick the downloaded file, and press <b>Apply &amp; Restart</b>.</span>
+        <b>3. Switch in Eclipse</b>
+        <span>Install via <b>Mods → Install ZIP</b>, then pick any playlist or <b>All playlists</b> in Mod settings.</span>
       </div>
     </div>
   </section>
@@ -381,27 +457,28 @@
 <script>
 (() => {
   const MAX_TRACKS = 64;
-  const CATEGORIES = [
-    { id: "all", label: "All (Fallback)", hint: "Plays in any fight category that does not have its own tracks." },
-    { id: "fights", label: "Regular Fights", hint: "Campaign fights, tournaments, challenges, and duels." },
-    { id: "bosses", label: "Campaign Bosses", hint: "Act bosses and bodyguard boss fights." },
-    { id: "finale", label: "Campaign Finale", hint: "Final Titan boss encounter." },
-    { id: "underworld", label: "Underworld", hint: "Offline Underworld battles and raids." },
-    { id: "underworld_bosses", label: "Late Underworld", hint: "Late Underworld raid bosses (including Hard Mode)." },
-  ];
+  const MAX_PLAYLISTS = 7;
+
+  let nextPlaylistKey = 1;
+  let nextTrackId = 1;
 
   const state = {
-    activeCat: "all",
-    tracks: Object.fromEntries(CATEGORIES.map(c => [c.id, []])),
+    playlists: [
+      { key: nextPlaylistKey++, name: "Main Playlist", tracks: [] },
+    ],
+    activeKey: 1,
     playingId: null,
     audioEl: new Audio(),
     playingUrl: null,
     building: false,
   };
-  let nextTrackId = 1;
 
+  const newPlNameEl = document.getElementById("newPlName");
+  const addPlBtn = document.getElementById("addPlBtn");
   const tabsEl = document.getElementById("tabs");
-  const catHintEl = document.getElementById("catHint");
+  const plHeadTitleEl = document.getElementById("plHeadTitle");
+  const renamePlBtn = document.getElementById("renamePlBtn");
+  const deletePlBtn = document.getElementById("deletePlBtn");
   const dropzone = document.getElementById("dropzone");
   const fileInput = document.getElementById("fileInput");
   const trackListEl = document.getElementById("trackList");
@@ -414,6 +491,10 @@
   const statusText = document.getElementById("statusText");
 
   state.audioEl.addEventListener("ended", stopPreview);
+
+  function activePlaylist() {
+    return state.playlists.find(p => p.key === state.activeKey) || state.playlists[0];
+  }
 
   function stopPreview() {
     state.audioEl.pause();
@@ -448,15 +529,53 @@
   async function isOggFile(file) {
     const slice = await file.slice(0, 4).arrayBuffer();
     const b = new Uint8Array(slice);
-    return b.length === 4 && b[0] === 0x4f && b[1] === 0x67 && b[2] === 0x67 && b[3] === 0x53; // "OggS"
+    return b.length === 4 && b[0] === 0x4f && b[1] === 0x67 && b[2] === 0x67 && b[3] === 0x53;
   }
 
+  function cleanName(raw, fallback) {
+    const s = String(raw || "").trim().replace(/\s+/g, " ").slice(0, 32);
+    return s || fallback;
+  }
+
+  function addPlaylist() {
+    if (state.playlists.length >= MAX_PLAYLISTS) return;
+    const name = cleanName(newPlNameEl.value, `Playlist ${state.playlists.length + 1}`);
+    const pl = { key: nextPlaylistKey++, name, tracks: [] };
+    state.playlists.push(pl);
+    state.activeKey = pl.key;
+    newPlNameEl.value = "";
+    render();
+  }
+
+  addPlBtn.addEventListener("click", addPlaylist);
+  newPlNameEl.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); addPlaylist(); }
+  });
+
+  renamePlBtn.addEventListener("click", () => {
+    const pl = activePlaylist();
+    const next = window.prompt("Playlist name (max 32 characters):", pl.name);
+    if (next === null) return;
+    pl.name = cleanName(next, pl.name);
+    render();
+  });
+
+  deletePlBtn.addEventListener("click", () => {
+    if (state.playlists.length <= 1) return;
+    const pl = activePlaylist();
+    if (pl.tracks.some(t => t.id === state.playingId)) stopPreview();
+    const idx = state.playlists.indexOf(pl);
+    state.playlists.splice(idx, 1);
+    state.activeKey = state.playlists[Math.max(0, idx - 1)].key;
+    render();
+  });
+
   async function addFiles(fileList) {
-    const list = state.tracks[state.activeCat];
+    const pl = activePlaylist();
     for (const file of Array.from(fileList)) {
-      if (list.length >= MAX_TRACKS) break;
+      if (pl.tracks.length >= MAX_TRACKS) break;
       const ogg = await isOggFile(file);
-      list.push({
+      pl.tracks.push({
         id: nextTrackId++,
         file,
         name: file.name,
@@ -468,29 +587,36 @@
   }
 
   function totalTrackCount() {
-    return Object.values(state.tracks).reduce((acc, arr) => acc + arr.length, 0);
+    return state.playlists.reduce((acc, p) => acc + p.tracks.length, 0);
   }
 
   function renderTabs() {
     tabsEl.innerHTML = "";
-    for (const cat of CATEGORIES) {
-      const count = state.tracks[cat.id].length;
+    for (const pl of state.playlists) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "tab" + (cat.id === state.activeCat ? " active" : "");
-      btn.innerHTML = `<span>${cat.label}</span><span class="badge${count ? " has" : ""}">${count}</span>`;
+      btn.className = "tab" + (pl.key === state.activeKey ? " active" : "");
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = pl.name;
+      const badge = document.createElement("span");
+      badge.className = "badge" + (pl.tracks.length ? " has" : "");
+      badge.textContent = String(pl.tracks.length);
+      btn.append(nameSpan, badge);
       btn.addEventListener("click", () => {
-        state.activeCat = cat.id;
+        state.activeKey = pl.key;
         render();
       });
       tabsEl.appendChild(btn);
     }
-    const active = CATEGORIES.find(c => c.id === state.activeCat);
-    catHintEl.textContent = active.hint;
+    const pl = activePlaylist();
+    plHeadTitleEl.innerHTML = `Editing playlist: <b></b> (${pl.tracks.length}/${MAX_TRACKS})`;
+    plHeadTitleEl.querySelector("b").textContent = pl.name;
+    addPlBtn.disabled = state.playlists.length >= MAX_PLAYLISTS;
+    deletePlBtn.disabled = state.playlists.length <= 1;
   }
 
   function renderTracks() {
-    const list = state.tracks[state.activeCat];
+    const list = activePlaylist().tracks;
     trackListEl.innerHTML = "";
     emptyMsgEl.style.display = list.length ? "none" : "block";
     list.forEach((item, idx) => {
@@ -570,8 +696,9 @@
     renderTabs();
     renderTracks();
     const total = totalTrackCount();
-    const rawBytes = Object.values(state.tracks).flat().reduce((a, t) => a + t.size, 0);
-    totalInfoEl.textContent = `${total} track${total === 1 ? "" : "s"} total (${formatBytes(rawBytes)} source)`;
+    const activeCount = state.playlists.filter(p => p.tracks.length > 0).length;
+    const rawBytes = state.playlists.flatMap(p => p.tracks).reduce((a, t) => a + t.size, 0);
+    totalInfoEl.textContent = `${total} track${total === 1 ? "" : "s"} across ${activeCount || state.playlists.length} playlist${(activeCount || state.playlists.length) === 1 ? "" : "s"} (${formatBytes(rawBytes)} source)`;
     buildBtn.disabled = state.building || total === 0;
   }
 
@@ -593,7 +720,7 @@
     if (e.dataTransfer && e.dataTransfer.files) await addFiles(e.dataTransfer.files);
   });
 
-  // --- Pure JS CRC32 + STORE ZIP reader/writer (zero external dependencies) ---
+  // --- Pure JS CRC32 + STORE ZIP reader/writer + playlists.lua generator ---
   const CRC_TABLE = (() => {
     const t = new Uint32Array(256);
     for (let i = 0; i < 256; i++) {
@@ -608,6 +735,40 @@
     let c = 0xffffffff;
     for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
     return (c ^ 0xffffffff) >>> 0;
+  }
+
+  function makeSlug(name, used) {
+    let base = String(name || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .slice(0, 48);
+    if (!base || base === "all") base = "playlist";
+    let slug = base;
+    let n = 2;
+    while (used.has(slug) || slug === "all") {
+      slug = `${base}_${n++}`;
+    }
+    used.add(slug);
+    return slug;
+  }
+
+  function luaQuote(str) {
+    return '"' + String(str).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\r|\n/g, " ") + '"';
+  }
+
+  function generatePlaylistsLua(manifest) {
+    const lines = [
+      "-- Generated by Music Playlists Mod ZIP Builder",
+      "return {",
+      "    playlists = {",
+    ];
+    for (const pl of manifest) {
+      const tracks = pl.tracks.map(t => luaQuote(t)).join(", ");
+      lines.push(`        { id = ${luaQuote(pl.id)}, label = ${luaQuote(pl.label)}, tracks = { ${tracks} } },`);
+    }
+    lines.push("    },", "}", "");
+    return new TextEncoder().encode(lines.join("\n"));
   }
 
   function parseStoredZip(arrayBuffer) {
@@ -660,8 +821,8 @@
       const lv = new DataView(lh);
       lv.setUint32(0, 0x04034b50, true);
       lv.setUint16(4, 20, true);
-      lv.setUint16(6, 0x0800, true); // UTF-8
-      lv.setUint16(8, 0, true);      // STORE
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
       lv.setUint16(10, dosTime, true);
       lv.setUint16(12, dosDate, true);
       lv.setUint32(14, crc, true);
@@ -713,7 +874,6 @@
     return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: "application/zip" });
   }
 
-  // --- Audio decoding + 16-bit PCM WAV encoding ---
   function encodeWav16(audioBuffer) {
     const numCh = audioBuffer.numberOfChannels;
     const sampleRate = audioBuffer.sampleRate;
@@ -728,7 +888,7 @@
     writeStr(8, "WAVE");
     writeStr(12, "fmt ");
     v.setUint32(16, 16, true);
-    v.setUint16(20, 1, true); // PCM
+    v.setUint16(20, 1, true);
     v.setUint16(22, numCh, true);
     v.setUint32(24, sampleRate, true);
     v.setUint32(28, sampleRate * numCh * 2, true);
@@ -790,28 +950,41 @@
       setProgress(5, "Loading base Music Playlists mod...");
       const resp = await fetch("./mod-base.zip", { cache: "no-cache" });
       if (!resp.ok) throw new Error(`Could not fetch mod-base.zip (HTTP ${resp.status})`);
-      const entries = parseStoredZip(await resp.arrayBuffer());
+      const entries = parseStoredZip(await resp.arrayBuffer())
+        .filter(e => e.name !== "scripts/playlists.lua");
 
       const [targetRate, targetChannels] = qualityEl.value.split(":").map(Number);
+      const usedSlugs = new Set();
+      const manifest = [];
       const jobs = [];
-      for (const cat of CATEGORIES) {
-        state.tracks[cat.id].forEach((item, idx) => {
-          jobs.push({ cat: cat.id, index: idx + 1, item });
+
+      for (const pl of state.playlists) {
+        if (!pl.tracks.length) continue;
+        const id = makeSlug(pl.name, usedSlugs);
+        const label = cleanName(pl.name, id);
+        const trackIds = [];
+        pl.tracks.forEach((item, idx) => {
+          const trackId = String(idx + 1);
+          trackIds.push(trackId);
+          jobs.push({ plId: id, plLabel: label, trackId, item });
         });
+        manifest.push({ id, label, tracks: trackIds });
       }
+
+      entries.push({ name: "scripts/playlists.lua", data: generatePlaylistsLua(manifest) });
 
       for (let i = 0; i < jobs.length; i++) {
         const job = jobs[i];
         const pct = 10 + Math.round(((i + 0.2) / jobs.length) * 80);
         if (job.item.isOgg) {
-          setProgress(pct, `[${i + 1}/${jobs.length}] Packing OGG: ${job.item.name}`);
+          setProgress(pct, `[${i + 1}/${jobs.length}] Packing OGG (${job.plLabel}): ${job.item.name}`);
           const data = new Uint8Array(await job.item.file.arrayBuffer());
-          entries.push({ name: `assets/audio/${job.cat}/${job.index}.ogg`, data });
+          entries.push({ name: `assets/audio/playlists/${job.plId}/${job.trackId}.ogg`, data });
         } else {
-          setProgress(pct, `[${i + 1}/${jobs.length}] Converting to 16-bit WAV: ${job.item.name}`);
+          setProgress(pct, `[${i + 1}/${jobs.length}] Converting to 16-bit WAV (${job.plLabel}): ${job.item.name}`);
           if (!decodeCtx) decodeCtx = new AudioCtx();
           const wav = await convertToWav16(job.item.file, targetRate, targetChannels, decodeCtx);
-          entries.push({ name: `assets/audio/${job.cat}/${job.index}.wav`, data: wav });
+          entries.push({ name: `assets/audio/playlists/${job.plId}/${job.trackId}.wav`, data: wav });
         }
       }
 

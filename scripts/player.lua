@@ -12,6 +12,24 @@ local enabled = sf2.settings.toggle {
     default = true,
 }
 
+local active_playlist
+if #library.custom_playlists > 0 then
+    local playlist_choices = {
+        { id = "all", label = sf2.text.get("setting.playlist_all") },
+    }
+    for _, playlist in ipairs(library.custom_playlists) do
+        playlist_choices[#playlist_choices + 1] = { id = playlist.id, label = playlist.label }
+    end
+    active_playlist = sf2.settings.choice {
+        id = "active_playlist",
+        label = sf2.text.get("setting.active_playlist"),
+        description = sf2.text.get("setting.active_playlist_description"),
+        group = group,
+        choices = playlist_choices,
+        default = "all",
+    }
+end
+
 local mode = sf2.settings.choice {
     id = "playlist_mode",
     label = sf2.text.get("setting.mode"),
@@ -88,15 +106,17 @@ local function reset_phase()
 end
 
 local function active_pool()
-    if not slot then return nil end
-    if not sf2.settings.get(enabled) or not sf2.settings.get(toggles[slot]) then return nil end
-    local pool = library.pool(slot)
-    if #pool == 0 then return nil end
-    return pool
+    if not slot then return nil, nil end
+    if not sf2.settings.get(enabled) or not sf2.settings.get(toggles[slot]) then return nil, nil end
+    local selected = active_playlist and sf2.settings.get(active_playlist) or "all"
+    local pool = library.pool(slot, selected)
+    if #pool == 0 then return nil, nil end
+    local key = (#library.custom_playlists > 0) and selected or slot
+    return pool, key
 end
 
-local function shuffled_pick(pool)
-    local bag = bags[slot]
+local function shuffled_pick(pool, key)
+    local bag = bags[key]
     if not bag or #bag == 0 then
         bag = {}
         for index = 1, #pool do bag[index] = index end
@@ -105,28 +125,28 @@ local function shuffled_pick(pool)
             bag[index], bag[other] = bag[other], bag[index]
         end
         -- Never start a new shuffle with the track that just played.
-        if #bag > 1 and bag[#bag] == last_played[slot] then
+        if #bag > 1 and bag[#bag] == last_played[key] then
             bag[1], bag[#bag] = bag[#bag], bag[1]
         end
-        bags[slot] = bag
+        bags[key] = bag
     end
     return table.remove(bag)
 end
 
-local function pick(pool, play_mode)
+local function pick(pool, key, play_mode)
     if play_mode == "order" then
-        cursor[slot] = ((cursor[slot] or 0) % #pool) + 1
-        return cursor[slot]
+        cursor[key] = ((cursor[key] or 0) % #pool) + 1
+        return cursor[key]
     end
-    if play_mode == "repeat" and current and current.slot == slot and pool[current.index] then
+    if play_mode == "repeat" and current and current.key == key and pool[current.index] then
         return current.index
     end
-    return shuffled_pick(pool)
+    return shuffled_pick(pool, key)
 end
 
-local function try_start(pool)
+local function try_start(pool, key)
     local play_mode = sf2.settings.get(mode)
-    local index = pick(pool, play_mode)
+    local index = pick(pool, key, play_mode)
     local track = pool[index]
     local reason
     playing, reason = sf2.audio.try_play(track.clip, {
@@ -136,8 +156,8 @@ local function try_start(pool)
     })
     if playing then
         playing_volume = wanted_volume()
-        current = { slot = slot, index = index }
-        last_played[slot] = index
+        current = { key = key, index = index }
+        last_played[key] = index
         attempts = 0
         set_native(0)
     else
@@ -148,14 +168,22 @@ local function try_start(pool)
     end
 end
 
--- Runs while a fight is on: starts the next track the moment one ends.
+-- Runs while a fight is on: starts the next track the moment one ends,
+-- and switches immediately if the player picks another playlist in settings.
 local function tick()
     if phase or not slot then return end
-    local pool = active_pool()
+    local pool, key = active_pool()
     if not pool then
         stop_track()
+        current = nil
         set_native(1)
         return
+    end
+
+    if playing and current and current.key ~= key then
+        stop_track()
+        current = nil
+        attempts = 0
     end
 
     if playing and not sf2.audio.is_playing(playing) then
@@ -169,7 +197,7 @@ local function tick()
             playing_volume = wanted
         end
     elseif attempts < 2 then
-        try_start(pool)
+        try_start(pool, key)
     end
 end
 

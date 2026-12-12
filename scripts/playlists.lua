@@ -1,18 +1,16 @@
--- Optional: name your own tracks instead of (or in addition to) numbering them.
+-- Custom playlists (generated automatically by the Web Mod Builder, or editable by hand).
 --
--- Numbered files are found automatically:
---   assets/audio/fights/1.ogg, 2.ogg, 3.ogg ... up to 64 per folder.
---
--- Named files must be listed here, without the extension, relative to the
--- folder of their playlist. Example: assets/audio/bosses/the_duel.ogg
---
+-- Example:
 --   return {
---       bosses = { "the_duel", "bury_the_light" },
---       all = { "my_favourite_song" },
+--       playlists = {
+--           { id = "vergil", label = "Vergil", tracks = { "1", "2", "3" } },
+--           { id = "kamina", label = "Kamina", tracks = { "1", "2" } },
+--       },
 --   }
 --
--- Playlist folders: fights, bosses, finale, underworld, underworld_bosses, all.
--- Names may use letters, digits, "_" and "-". Audio must be .ogg or 16-bit .wav.
--- Restart the game (Mods -> Apply & Restart) after changing files or this list.
+-- Place track files in assets/audio/playlists/<id>/<track>.ogg (or 16-bit .wav).
+-- Up to 7 custom playlists are shown in Options -> Mod settings -> Active playlist,
+-- alongside "All playlists" which mixes every track from every playlist together.
 return {
+    playlists = {},
 }
