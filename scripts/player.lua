@@ -59,6 +59,7 @@ local RESULTS_HOLD_SECONDS = 1.5
 local has_frame_hook = sf2.fx and type(sf2.fx.on_frame) == "function"
 
 local slot -- playlist category of the fight being played, nil = game music
+local prepared = false
 local playing, playing_volume, current
 local attempts = 0
 local native_volume = 1
@@ -177,11 +178,12 @@ local function stop()
     stop_track()
     visualizer.close()
     set_native(1)
-    slot, current, attempts = nil, nil, 0
+    slot, prepared, current, attempts = nil, false, nil, 0
 end
 
 local function prepare(category)
     stop()
+    prepared = true
     slot = category
     -- Eclipse can start its own music before the fight scene callback.
     if active_pool() then set_native(0) end
@@ -243,13 +245,16 @@ end
 local function step(dt)
     dt = dt or FADE_DT
     if phase then step_fade() else tick() end
-    local active = playing ~= nil
-    local energy = 0
-    if active then
+    local active, energy = false, 0
+    if playing ~= nil then
+        active = true
         local wanted = wanted_volume()
         if wanted > 0 then
             energy = math.min(1, (playing_volume or 0) / wanted)
         end
+    elseif slot ~= nil and not phase then
+        active = true
+        energy = native_volume
     end
     visualizer.step(dt, energy, active)
 end
@@ -275,7 +280,11 @@ sf2.battles.register {
             every_fight = true,
             target = "player",
             behavior = {
-                on_fight_begin = function() tick() end,
+                on_fight_begin = function()
+                    -- Duels and some offline fights do not fire battles.on_prepare.
+                    if not prepared then prepare("fights") end
+                    tick()
+                end,
                 on_round_begin = function() tick() end,
                 on_tick = function(_, _, event)
                     -- Fallback for builds without sf2.fx.on_frame.
